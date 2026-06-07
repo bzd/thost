@@ -1,0 +1,31 @@
+PERSONAL_NOTES/
+
+# Agent guidelines (local / dev-notes only; not in public repo)
+CLAUDE.md
+AGENTS.md
+
+# Editor
+.vscode/
+
+# Python
+**/.venv/
+**/__pycache__/
+*.py[cod]
+
+# Secrets
+.env
+*.env
+!*.env.example
+config/cloudflared/*.json
+
+# OS
+.DS_Store
+
+# Per-app scaffold (created by install-app.sh / attach-domain.sh; not committed)
+config/apps/*.meta
+config/domains/*.hosts
+config/domain-aliases/*
+config/nginx/sites-available/*.conf
+config/nginx/domains/*.server_names.inc
+apps/*
+!apps/README.md

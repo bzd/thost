@@ -1,0 +1,20 @@
+# Multi-domain tunnel example — copy to /etc/cloudflared/config.yml
+# Replace TUNNEL_ID with output from: cloudflared tunnel create <tunnel-name>
+#
+# The tunnel CLI name is just a label for the ONE shared tunnel on this host (all apps).
+# Runtime uses TUNNEL_ID below, not the name. Add an ingress rule per public hostname,
+# above the final http_status:404 catch-all. nginx routes by server_name, so every
+# hostname can point at nginx on :80.
+
+tunnel: TUNNEL_ID
+credentials-file: /etc/cloudflared/TUNNEL_ID.json
+
+ingress:
+  - hostname: example.com
+    service: http://127.0.0.1:80
+  - hostname: www.example.com
+    service: http://127.0.0.1:80
+  # Add more hostnames here as you publish more apps:
+  # - hostname: app2.example.com
+  #   service: http://127.0.0.1:80
+  - service: http_status:404

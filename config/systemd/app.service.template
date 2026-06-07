@@ -1,0 +1,16 @@
+[Unit]
+Description=@UNIT_DESCRIPTION@
+After=network.target
+
+[Service]
+Type=simple
+User=@SERVICE_USER@
+Group=@SERVICE_USER@
+WorkingDirectory=@INSTALL_ROOT@/apps/@APP_SLUG@
+Environment=PATH=@INSTALL_ROOT@/apps/@APP_SLUG@/.venv/bin
+ExecStart=@INSTALL_ROOT@/apps/@APP_SLUG@/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port @APP_PORT@
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
