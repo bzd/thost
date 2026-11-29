@@ -28,6 +28,9 @@ UNIT_DESCRIPTION="..."         # systemd unit description
 ```
 
 Domain-mode hostnames live in `config/domains/<slug>.hosts` (not in the meta).
+New installs choose the lowest free app port starting at `8000`, skipping ports
+reserved by app metadata or currently listening TCP/UDP services. Explicit port
+choices are checked the same way.
 
 ```bash
 ./scripts/install-app.sh --list
@@ -53,6 +56,6 @@ Do **not** run `install-app.sh` again. Use [attach-domain.sh](../../scripts/atta
 ./scripts/attach-domain.sh www.newdomain.com <slug>
 ```
 
-Updates `config/domains/<slug>.hosts`, nginx `server_name`, and `config/domain-aliases/`. You still add tunnel ingress + DNS + WAF for that hostname. Details: [domains/README.md](../domains/README.md).
+Updates `config/domains/<slug>.hosts` and nginx `server_name`. You still add tunnel ingress + DNS + WAF for that hostname. Details: [domains/README.md](../domains/README.md).
 
 `install-app.sh` generates systemd and fail2ban from templates; no script edits for new slugs.

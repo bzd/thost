@@ -24,7 +24,6 @@ config/cloudflared/*.json
 # Per-app scaffold (created by install-app.sh / attach-domain.sh; not committed)
 config/apps/*.meta
 config/domains/*.hosts
-config/domain-aliases/*
 config/nginx/sites-available/*.conf
 config/nginx/domains/*.server_names.inc
 apps/*
