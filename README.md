@@ -62,7 +62,10 @@ following [docs/new-domain-cookbook.md](docs/new-domain-cookbook.md).
 ## Runtime
 
 Scripts sync the checkout to `/usr/local/thost` (overridable via `INSTALL_ROOT`) and run
-apps from there. Apps never run as your admin/login user.
+apps from there. Framework syncs leave the entire `apps/` directory untouched; installing
+an app syncs only that app's source, preserving its virtual environment. `install-app.sh`
+requires the app entrypoint and requirements file in the checkout, then checks the app's
+`/health` endpoint before reporting success. Apps never run as your admin/login user.
 
 Host config also uses the `thost` name: `/etc/thost/telegram/`, `/usr/local/bin/thost-telegram-notify.sh`,
 nginx `thost-rate-limit.conf`, fail2ban `thost.conf` / `thost-<slug>.conf`.

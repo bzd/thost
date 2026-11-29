@@ -184,23 +184,37 @@ APP="$SLUG"
 load_app_meta "$APP"
 
 APP_DIR="$INSTALL_ROOT/apps/$APP"
+APP_SOURCE_DIR="$REPO_ROOT/apps/$APP"
 
 echo "==> Install app: $APP (source: $REPO_ROOT → runtime: $INSTALL_ROOT)"
+
+if [[ ! -f "$APP_SOURCE_DIR/app/main.py" ]]; then
+  echo "ERROR: missing app entrypoint: $APP_SOURCE_DIR/app/main.py" >&2
+  exit 1
+fi
+if [[ ! -f "$APP_SOURCE_DIR/requirements.txt" ]]; then
+  echo "ERROR: missing app requirements: $APP_SOURCE_DIR/requirements.txt" >&2
+  exit 1
+fi
 
 if [[ ! -d "$INSTALL_ROOT" ]] || [[ "$(realpath "$REPO_ROOT")" != "$(realpath "$INSTALL_ROOT")" ]]; then
   echo "==> Syncing repo to $INSTALL_ROOT..."
   sudo mkdir -p "$INSTALL_ROOT"
   sudo rsync -a --delete \
     --exclude 'PERSONAL_NOTES/' \
-    --exclude 'apps/*/.venv' \
+    --exclude '/apps/' \
     --exclude '__pycache__' \
     --exclude '.git' \
     "$REPO_ROOT/" "$INSTALL_ROOT/"
 fi
 
-if [[ ! -f "$INSTALL_ROOT/apps/$APP/requirements.txt" ]]; then
-  echo "ERROR: missing $INSTALL_ROOT/apps/$APP/requirements.txt" >&2
-  exit 1
+if [[ "$(realpath "$REPO_ROOT")" != "$(realpath "$INSTALL_ROOT")" ]]; then
+  echo "==> Syncing app source to $APP_DIR..."
+  sudo mkdir -p "$APP_DIR"
+  sudo rsync -a --checksum --delete \
+    --exclude '/.venv/' \
+    --exclude '__pycache__/' \
+    "$APP_SOURCE_DIR/" "$APP_DIR/"
 fi
 
 # --- service user ---
@@ -239,6 +253,22 @@ sudo cp "$TMP_UNIT" "$UNIT_PATH"
 rm -f "$TMP_UNIT"
 sudo systemctl daemon-reload
 sudo systemctl enable --now "${APP}.service"
+
+echo "==> Checking $APP health endpoint..."
+healthy=0
+for ((attempt = 1; attempt <= 10; attempt++)); do
+  if curl --fail --silent --max-time 2 "http://127.0.0.1:${APP_PORT}/health" >/dev/null; then
+    healthy=1
+    break
+  fi
+  sleep 1
+done
+if [[ "$healthy" -ne 1 ]]; then
+  echo "ERROR: $APP did not become healthy at http://127.0.0.1:${APP_PORT}/health" >&2
+  sudo systemctl status "${APP}.service" --no-pager || true
+  sudo journalctl -u "${APP}.service" -n 30 --no-pager || true
+  exit 1
+fi
 
 # --- fail2ban jails (from template) ---
 JAIL_PATH="/etc/fail2ban/jail.d/thost-${APP}.conf"

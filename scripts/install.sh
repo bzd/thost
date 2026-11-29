@@ -17,7 +17,7 @@ if [[ ! -d "$INSTALL_ROOT" ]] || [[ "$(realpath "$REPO_ROOT")" != "$(realpath "$
   sudo mkdir -p "$INSTALL_ROOT"
   sudo rsync -a --delete \
     --exclude 'PERSONAL_NOTES/' \
-    --exclude 'apps/*/.venv' \
+    --exclude '/apps/' \
     --exclude '__pycache__' \
     --exclude '.git' \
     "$REPO_ROOT/" "$INSTALL_ROOT/"
