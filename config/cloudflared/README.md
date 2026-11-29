@@ -7,7 +7,7 @@ Cloudflare Tunnel is **optional** — only needed for apps that should be reacha
 **No home-router port forward is required.** Traffic path:
 
 ```
-Internet -> Cloudflare -> cloudflared (this host) -> nginx :80 -> FastAPI apps
+Internet -> Cloudflare -> cloudflared (this host) -> nginx (loopback :80) -> FastAPI apps
 ```
 
 Cookbook: `docs/new-domain-cookbook.md` · Repo templates: `config/cloudflared/`

@@ -14,7 +14,7 @@ Each app has a **slug** (its internal name, system user, systemd unit, fail2ban 
 
 - **LAN mode** (no domain): nginx listens on a dedicated `LAN_PORT` and proxies to the app's
   internal uvicorn port. No Cloudflare. Reachable on the LAN by IP.
-- **Domain mode** (one or more domains): nginx listens on `:80` with `server_name`, then Cloudflare
+- **Domain mode** (one or more domains): nginx listens on loopback `:80` with `server_name`, then Cloudflare
   Tunnel + DNS + WAF publish it.
 
 The security stack is identical in both modes: nginx rate limiting + access logs, fail2ban jails,
