@@ -22,15 +22,6 @@ list_attachments() {
     echo "  $slug:"
     grep -v '^\s*#' "$f" | grep -v '^\s*$' | sed 's/^/    /'
   done
-  echo ""
-  if [[ -d "$ROOT/config/domain-aliases" ]]; then
-    echo "Domain aliases (hostname → slug):"
-    local a
-    for a in "$ROOT/config/domain-aliases"/*; do
-      [[ -f "$a" ]] || continue
-      echo "  $(basename "$a") → $(tr -d '[:space:]' <"$a")"
-    done
-  fi
 }
 
 if [[ "${1:-}" == "--list" || "${1:-}" == "-l" ]]; then
@@ -43,8 +34,6 @@ SLUG="${2:?usage: attach-domain.sh <hostname> <slug>}"
 load_app_meta "$SLUG"
 
 HOSTS_FILE="$ROOT/config/domains/${SLUG}.hosts"
-ALIAS_DIR="$ROOT/config/domain-aliases"
-ALIAS_FILE="$ALIAS_DIR/$HOST"
 
 if [[ ! -f "$HOSTS_FILE" ]]; then
   echo "ERROR: $SLUG has no $HOSTS_FILE" >&2
@@ -58,10 +47,6 @@ else
   echo "$HOST" >>"$HOSTS_FILE"
   echo "Added $HOST to $HOSTS_FILE"
 fi
-
-mkdir -p "$ALIAS_DIR"
-echo "$SLUG" >"$ALIAS_FILE"
-echo "Recorded $ALIAS_FILE → $SLUG"
 
 bash "$REPO_ROOT/scripts/render-nginx-server-names.sh" "$SLUG" "$ROOT"
 

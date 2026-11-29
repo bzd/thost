@@ -62,7 +62,9 @@ scaffold_new_app() {
 
   if [[ "$mode" == "lan" ]]; then
     lan_port="$(next_free_port 8080)"
-    while [[ "$lan_port" == "$app_port" ]]; do lan_port=$((lan_port + 1)); done
+    if ((10#$lan_port == 10#$app_port)); then
+      lan_port="$(next_free_port "$((10#$lan_port + 1))")"
+    fi
     if [[ -t 0 ]]; then
       read -r -p "  LAN port (open in a browser as http://<ip>:PORT) [$lan_port]: " ans
       [[ -n "$ans" ]] && lan_port="$ans"
@@ -72,6 +74,12 @@ scaffold_new_app() {
     fi
     if [[ ! "$app_port" =~ ^[0-9]+$ || ! "$lan_port" =~ ^[0-9]+$ ]]; then
       echo "ERROR: ports must be numeric (app=$app_port lan=$lan_port)." >&2; exit 1
+    fi
+    validate_port_available "$app_port"
+    validate_port_available "$lan_port"
+    if ((10#$app_port == 10#$lan_port)); then
+      echo "ERROR: app and LAN ports must be different (port $app_port)." >&2
+      exit 1
     fi
     echo "==> Scaffolding LAN app '$slug' (internal 127.0.0.1:$app_port, LAN :$lan_port)..."
 
@@ -100,6 +108,7 @@ EOF
       app_port="${APP_PORT:-$app_port}"
     fi
     if [[ ! "$app_port" =~ ^[0-9]+$ ]]; then echo "ERROR: port '$app_port' is not numeric." >&2; exit 1; fi
+    validate_port_available "$app_port"
     echo "==> Scaffolding domain app '$slug' (port $app_port; domains: ${domains[*]})..."
 
     mkdir -p "$REPO_ROOT/config/domains"

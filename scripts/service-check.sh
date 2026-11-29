@@ -97,17 +97,6 @@ if [[ $# -eq 0 ]]; then
             done < "$hosts_file"
         fi
 
-        alias_dir="$config_root/domain-aliases"
-        if [[ -d $alias_dir ]]; then
-            for alias_file in "$alias_dir"/*; do
-                [[ -f $alias_file ]] || continue
-                alias_slug=$(tr -d '[:space:]' < "$alias_file")
-                if [[ $alias_slug == "$app_slug" ]]; then
-                    add_app_domain "$(basename "$alias_file")"
-                fi
-            done
-        fi
-
         if [[ ${#app_domains[@]} -eq 0 ]]; then
             add_check "" "$app_slug" "$port"
         else
@@ -130,8 +119,8 @@ else
 fi
 
 format="%-40s | %s\n"
-printf "$format" "Test" "Result"
 printf '%-40s-+-%s\n' "----------------------------------------" "--------------------------------"
+printf "$format" "Test" "Result"
 
 for i in "${!check_domains[@]}"; do
     domain=${check_domains[$i]}
@@ -141,18 +130,23 @@ for i in "${!check_domains[@]}"; do
     if ! service_status=$(systemctl is-active "${app_slug}.service"); then
         :
     fi
-    if ! local_health=$(curl -fsS "http://127.0.0.1:${port}/health"); then
+    local_health_url="http://127.0.0.1:${port}/health"
+    if ! local_health=$(curl -fsS "$local_health_url"); then
         local_health="ERROR"
     fi
     if [[ -n $domain ]]; then
-        if ! remote_health=$(curl -fsS "https://${domain}/health"); then
+        remote_health_url="https://${domain}/health"
+        if ! remote_health=$(curl -fsS "$remote_health_url"); then
             remote_health="ERROR"
         fi
+        remote_health_result="$remote_health_url -> $remote_health"
     else
-        remote_health="N/A"
+        remote_health_result="N/A"
     fi
 
+    printf '%-40s-+-%s\n' "----------------------------------------" "--------------------------------"
+    printf "$format" "$label App Port" "$port"
     printf "$format" "$label Service Status" "$service_status"
-    printf "$format" "$label Local Health" "$local_health"
-    printf "$format" "$label Remote Health" "$remote_health"
+    printf "$format" "$label Local Health" "$local_health_url -> $local_health"
+    printf "$format" "$label Remote Health" "$remote_health_result"
 done

@@ -1,10 +1,11 @@
-# Domain → app slug mapping
+# Domain → app mapping
 
-A **hostname** is routed to an existing (domain-mode) app by:
+A hostname is associated with an existing (domain-mode) app by listing it in
+**`config/domains/<slug>.hosts`**. This file is the source of truth for Nginx
+`server_name` entries and thost's hostname-to-app lookup.
 
-1. Listing it in **`config/domains/<slug>.hosts`** (nginx `server_name`, shared access log / fail2ban).
-2. Recording reuse in **`config/domain-aliases/<hostname>`** (one line = app slug, for operators).
-3. Adding tunnel **ingress** and **DNS** / **WAF** per zone (manual or CLI — see cookbook).
+Each public hostname also needs tunnel **ingress** and **DNS** / **WAF** per zone
+(manual or CLI — see cookbook).
 
 No second `install-app.sh`, no duplicate `apps/` tree, no extra systemd unit.
 
@@ -27,7 +28,7 @@ hostname (see cookbook — verify `www` separately with `dig`), WAF in that zone
 
 - Pass **every** public hostname at install time (`example.com www.example.com`), or add later with
   `attach-domain.sh`. Each hostname needs its own tunnel ingress rule and DNS CNAME.
-- Scaffold files (`*.hosts`, `domain-aliases/*`) are **gitignored**.
+- Host files (`*.hosts`) are **gitignored** because they contain local deployment configuration.
 - A domain-mode app created with `install-app.sh <slug> <domain> [domain ...]` already has a
   `config/domains/<slug>.hosts` file, so `attach-domain.sh` works out of the box.
 - LAN-only apps (no domain) have no `.hosts` file; give them a domain to publish them.
