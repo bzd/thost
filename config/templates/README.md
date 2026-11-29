@@ -7,7 +7,7 @@ substituted at scaffold time.
 | File | Becomes |
 |------|---------|
 | `nginx-site-lan.conf.template` | `config/nginx/sites-available/<slug>.conf` (LAN app: `listen <LAN_PORT>`, no `server_name`) |
-| `nginx-site-domain.conf.template` | `config/nginx/sites-available/<slug>.conf` (domain app: `listen 80` + `server_name`) |
+| `nginx-site-domain.conf.template` | `config/nginx/sites-available/<slug>.conf` (domain app: loopback-only port 80 + `server_name`) |
 | `app/main.py` | `apps/<slug>/app/main.py` (generic FastAPI hello + `/health`) |
 | `app/requirements.txt` | `apps/<slug>/requirements.txt` |
 

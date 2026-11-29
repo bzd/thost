@@ -4,7 +4,7 @@
 # The tunnel CLI name is just a label for the ONE shared tunnel on this host (all apps).
 # Runtime uses TUNNEL_ID below, not the name. Add an ingress rule per public hostname,
 # above the final http_status:404 catch-all. nginx routes by server_name, so every
-# hostname can point at nginx on :80.
+# hostname can point at nginx's loopback listener on :80.
 
 tunnel: TUNNEL_ID
 credentials-file: /etc/cloudflared/TUNNEL_ID.json

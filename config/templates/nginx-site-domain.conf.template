@@ -3,8 +3,8 @@
 # Add more with: ./scripts/attach-domain.sh <hostname> @APP_SLUG@
 
 server {
-    listen 80;
-    listen [::]:80;
+    listen 127.0.0.1:80;
+    listen [::1]:80;
     include /etc/nginx/domains/@APP_SLUG@.server_names.inc;
 
     include snippets/cloudflare-real-ip.conf;
